@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import CountrySelect from "./CountrySelect";
+import WhatsAppInput from "./WhatsAppInput";
 
 export default function ProfessionalForm() {
   const [status, setStatus] =
@@ -13,6 +15,10 @@ export default function ProfessionalForm() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
+    const countryCode = String(formData.get("whatsappCountryCode") ?? "");
+    const phoneNumber = String(formData.get("whatsapp") ?? "");
+    payload.whatsapp = `${countryCode}${phoneNumber}`;
+    delete payload.whatsappCountryCode;
 
     try {
       const res = await fetch("/api/forms/professionals", {
@@ -71,10 +77,7 @@ export default function ProfessionalForm() {
           <input name="nationality" className="mt-1 w-full border rounded px-3 py-2" />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium">Current Residence</label>
-          <input name="residence" className="mt-1 w-full border rounded px-3 py-2" />
-        </div>
+        <CountrySelect locale="en" label="Current Residence" />
 
         <div>
           <label className="block text-sm font-medium">Date of Birth</label>
@@ -97,27 +100,7 @@ export default function ProfessionalForm() {
           <input name="organization" className="mt-1 w-full border rounded px-3 py-2" />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium">
-            WhatsApp Number <span className="text-red-600" aria-hidden="true">*</span>
-          </label>
-          <input
-            type="tel"
-            name="whatsapp"
-            inputMode="tel"
-            pattern="\+?[0-9]{3,}"
-            placeholder="+224 613 615 086"
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              const digits = value.replace(/\D/g, "");
-              event.currentTarget.value = value.trim().startsWith("+")
-                ? `+${digits}`
-                : digits;
-            }}
-            required
-            className="mt-1 w-full border rounded px-3 py-2"
-          />
-        </div>
+        <WhatsAppInput locale="en" />
 
         <div>
           <label className="block text-sm font-medium">

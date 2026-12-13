@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "libphonenumber-js": "^1.13.18",
     "next": "^16.2.6",
     "nodemailer": "^10.6.1",
     "pg": "^8.23.0",

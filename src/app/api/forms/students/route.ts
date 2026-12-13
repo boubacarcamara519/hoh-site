@@ -47,6 +47,13 @@ export async function POST(req: Request) {
     );
   }
 
+  if (formData.get("privacyConsent") !== "true") {
+    return NextResponse.json(
+      { ok: false, code: "CONSENT_REQUIRED" },
+      { status: 400 }
+    );
+  }
+
   const fileEntries = formData.getAll("documents");
   if (fileEntries.some((entry) => typeof entry === "string" && entry !== "")) {
     return NextResponse.json(
@@ -64,7 +71,6 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-
   const totalSize = files.reduce((total, file) => total + file.size, 0);
   if (totalSize > MAX_TOTAL_DOCUMENT_SIZE) {
     return NextResponse.json(

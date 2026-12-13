@@ -21,8 +21,8 @@ export default function FormsPage() {
           Two categories of forms
         </h2>
         <p className="text-slate-700 leading-relaxed max-w-3xl mx-auto">
-          HOH Group provides two distinct forms to meet your needs: one designed for
-          <strong>professionals and individuals</strong>, and the other for
+          HOH Group provides two distinct forms to meet your needs: one designed for{" "}
+          <strong>professionals and individuals</strong>, and the other for{" "}
           <strong>students</strong>. Please select the one that corresponds to your profile.
         </p>
       </section>

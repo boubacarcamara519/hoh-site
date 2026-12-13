@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import CountrySelect from "./CountrySelect";
+import WhatsAppInput from "./WhatsAppInput";
 
 const maxDocumentCount = 1;
 const maxTotalDocumentSize = 4 * 1024 * 1024;
@@ -50,6 +52,10 @@ export default function StudentForm() {
 
     const form = e.currentTarget;
     const formData = new FormData(form);
+    const countryCode = String(formData.get("whatsappCountryCode") ?? "");
+    const phoneNumber = String(formData.get("whatsapp") ?? "");
+    formData.set("whatsapp", `${countryCode}${phoneNumber}`);
+    formData.delete("whatsappCountryCode");
 
     try {
       const res = await fetch("/api/forms/students", {
@@ -64,6 +70,7 @@ export default function StudentForm() {
         const result = await res.json().catch(() => ({}));
         const messages: Record<string, string> = {
           TOO_MANY_FILES: "Vous pouvez joindre un seul fichier.",
+          CONSENT_REQUIRED: "Veuillez accepter la politique de confidentialité.",
           FILES_TOO_LARGE: "La taille totale des fichiers ne doit pas dépasser 4 Mo.",
           UNSUPPORTED_FILE_TYPE: "Seuls les fichiers PDF, JPG, JPEG et PNG sont acceptés.",
           INVALID_FILE_NAME: "Un nom de fichier est invalide."
@@ -131,10 +138,7 @@ export default function StudentForm() {
             <input name="nationality" className="mt-1 w-full border rounded px-3 py-2" />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium">Résidence actuelle</label>
-            <input name="residence" className="mt-1 w-full border rounded px-3 py-2" />
-          </div>
+          <CountrySelect locale="fr" label="Résidence actuelle" />
 
           <div>
             <label className="block text-sm font-medium">Date de naissance</label>
@@ -165,27 +169,7 @@ export default function StudentForm() {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium">
-              Numéro WhatsApp <span className="text-red-600" aria-hidden="true">*</span>
-            </label>
-            <input
-              type="tel"
-              name="whatsapp"
-              inputMode="tel"
-              pattern="\+?[0-9]{3,}"
-              placeholder="+224 613 615 086"
-              onChange={(event) => {
-                const value = event.currentTarget.value;
-                const digits = value.replace(/\D/g, "");
-                event.currentTarget.value = value.trim().startsWith("+")
-                  ? `+${digits}`
-                  : digits;
-              }}
-              required
-              className="mt-1 w-full border rounded px-3 py-2"
-            />
-          </div>
+          <WhatsAppInput locale="fr" />
 
           <div>
             <label className="block text-sm font-medium">
@@ -254,6 +238,22 @@ export default function StudentForm() {
           }}
           className="block w-full cursor-pointer rounded-lg border border-slate-300 bg-slate-50 text-sm text-slate-700 file:mr-4 file:cursor-pointer file:border-0 file:bg-hohBlue file:px-4 file:py-3 file:font-semibold file:text-white hover:file:bg-blue-800"
         />
+        <div className="mt-3 flex items-start gap-2">
+          <input
+            id="student-document-required"
+            type="checkbox"
+            name="privacyConsent"
+            value="true"
+            required
+            className="mt-1 h-4 w-4"
+          />
+          <label
+            htmlFor="student-document-required"
+            className="text-sm text-slate-700"
+          >
+            Je consens au traitement de mes données et de mes pièces d'identité par HOH Group pour le seul traitement de ma demande, selon la politique de confidentialité.
+          </label>
+        </div>
         {selectedFiles.length > 0 && (
           <ul className="mt-3 space-y-1 text-sm text-slate-600">
             {selectedFiles.map((file, index) => (

@@ -53,7 +53,7 @@ export default function Header() {
 		Hope Of Horizons Group
 	      </span>
 	      <span className="text-xs text-gray-500 hidden sm:block">
-		L’action locale, l’impact global
+		{isEnglish ? "Local action, global impact" : "L’action locale, l’impact global"}
 	      </span>
 	    </div>
 	  </Link>
