@@ -72,10 +72,11 @@ export default function ProfessionalForm() {
           </select>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium">Nationalité</label>
-          <input name="nationality" className="mt-1 w-full border rounded px-3 py-2" />
-        </div>
+        <CountrySelect
+          locale="fr"
+          name="nationality"
+          label="Nationalité"
+        />
 
         <CountrySelect locale="fr" label="Résidence actuelle" />
 

@@ -17,8 +17,18 @@ CREATE TABLE IF NOT EXISTS student_submissions (
   email TEXT NOT NULL,
   whatsapp TEXT NOT NULL,
   payload JSONB NOT NULL,
+  privacy_consent BOOLEAN NOT NULL DEFAULT FALSE,
+  privacy_consent_at TIMESTAMPTZ,
+  privacy_policy_version TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE student_submissions
+  ADD COLUMN IF NOT EXISTS privacy_consent BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE student_submissions
+  ADD COLUMN IF NOT EXISTS privacy_consent_at TIMESTAMPTZ;
+ALTER TABLE student_submissions
+  ADD COLUMN IF NOT EXISTS privacy_policy_version TEXT;
 
 CREATE INDEX IF NOT EXISTS student_submissions_created_at_idx
   ON student_submissions (created_at DESC);

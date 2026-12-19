@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import StudentDocumentsAdmin from "./StudentDocumentsAdmin";
 
 type Subscriber = {
   id: string;
@@ -115,10 +116,10 @@ export default function NewsletterAdmin() {
             Espace privé
           </p>
           <h1 className="mt-1 text-3xl font-bold text-slate-900">
-            Gestion de la newsletter
+            Administration HOH
           </h1>
           <p className="mt-2 text-slate-600">
-            Consulte les abonnés actifs et envoie-leur une campagne.
+            Gère les abonnés à la newsletter et les dossiers étudiants.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -261,6 +262,7 @@ export default function NewsletterAdmin() {
           </p>
         </section>
       </div>
+      <StudentDocumentsAdmin />
     </section>
   );
 }

@@ -1,20 +1,5 @@
-import Hero from "@/components/home/Hero";
-import WhoWeAre from "@/components/home/WhoWeAre";
-import Sectors from "@/components/home/Sectors";
-import Stats from "@/components/home/Stats";
-import PartnersStrip from "@/components/home/PartnersStrip";
-import QuickContact from "@/components/home/QuickContact";
+import { redirect } from "next/navigation";
 
-export default function HomePage() {
-  return (
-    <>
-      <Hero />
-      <WhoWeAre />
-      <Sectors />
-      <Stats />
-      <PartnersStrip />
-      <QuickContact />
-    </>
-  );
+export default function FrenchHomeRedirect() {
+  redirect("/fr/home");
 }
-

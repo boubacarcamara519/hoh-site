@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { studentSchema } from "@/lib/validators";
+import { PRIVACY_POLICY_VERSION } from "@/lib/privacy-policy";
 import {
   saveStudentForm,
   type StudentDocumentUpload
@@ -50,6 +51,12 @@ export async function POST(req: Request) {
   if (formData.get("privacyConsent") !== "true") {
     return NextResponse.json(
       { ok: false, code: "CONSENT_REQUIRED" },
+      { status: 400 }
+    );
+  }
+  if (formData.get("privacyPolicyVersion") !== PRIVACY_POLICY_VERSION) {
+    return NextResponse.json(
+      { ok: false, code: "PRIVACY_POLICY_UPDATED" },
       { status: 400 }
     );
   }

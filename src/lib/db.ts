@@ -67,8 +67,18 @@ async function initializeSchema() {
         email TEXT NOT NULL,
         whatsapp TEXT NOT NULL,
         payload JSONB NOT NULL,
+        privacy_consent BOOLEAN NOT NULL DEFAULT FALSE,
+        privacy_consent_at TIMESTAMPTZ,
+        privacy_policy_version TEXT,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      ALTER TABLE student_submissions
+        ADD COLUMN IF NOT EXISTS privacy_consent BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE student_submissions
+        ADD COLUMN IF NOT EXISTS privacy_consent_at TIMESTAMPTZ;
+      ALTER TABLE student_submissions
+        ADD COLUMN IF NOT EXISTS privacy_policy_version TEXT;
 
       CREATE INDEX IF NOT EXISTS student_submissions_created_at_idx
         ON student_submissions (created_at DESC);
@@ -190,21 +200,112 @@ export type StudentDocumentUpload = {
   fileData: Buffer;
 };
 
+export type AdminStudentDocument = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+};
+
+export type AdminStudentSubmission = {
+  id: string;
+  fullName: string;
+  email: string;
+  whatsapp: string;
+  createdAt: Date;
+  privacyConsent: boolean;
+  privacyConsentAt: Date | null;
+  privacyPolicyVersion: string | null;
+  documents: AdminStudentDocument[];
+};
+
+export async function getStudentSubmissionsForAdmin() {
+  return withDatabase(async (client) => {
+    const result = await client.query<AdminStudentSubmission>(
+      `SELECT
+         s.id::text AS id,
+         s.full_name AS "fullName",
+         s.email,
+         s.whatsapp,
+         s.created_at AS "createdAt",
+         s.privacy_consent AS "privacyConsent",
+         s.privacy_consent_at AS "privacyConsentAt",
+         s.privacy_policy_version AS "privacyPolicyVersion",
+         COALESCE(
+           jsonb_agg(
+             jsonb_build_object(
+               'id', d.id::text,
+               'fileName', d.file_name,
+               'mimeType', d.mime_type,
+               'sizeBytes', d.size_bytes
+             )
+           ) FILTER (WHERE d.id IS NOT NULL),
+           '[]'::jsonb
+         ) AS documents
+       FROM student_submissions s
+       LEFT JOIN student_documents d ON d.student_submission_id = s.id
+       GROUP BY s.id
+       ORDER BY s.created_at DESC`
+    );
+    return result.rows;
+  });
+}
+
+export async function getStudentDocumentForAdmin(documentId: string) {
+  return withDatabase(async (client) => {
+    const result = await client.query<{
+      fileName: string;
+      mimeType: string;
+      fileData: Buffer;
+    }>(
+      `SELECT
+         file_name AS "fileName",
+         mime_type AS "mimeType",
+         file_data AS "fileData"
+       FROM student_documents
+       WHERE id = $1`,
+      [documentId]
+    );
+    return result.rows[0] ?? null;
+  });
+}
+
+export async function deleteStudentSubmissionForAdmin(submissionId: string) {
+  return withDatabase(async (client) => {
+    const result = await client.query(
+      "DELETE FROM student_submissions WHERE id = $1 RETURNING id",
+      [submissionId]
+    );
+    return result.rowCount === 1;
+  });
+}
+
 export async function saveStudentForm(
   data: StudentPayload,
   documents: StudentDocumentUpload[] = []
 ) {
+  const {
+    privacyConsent,
+    privacyPolicyVersion,
+    ...submissionPayload
+  } = data;
+
   return saveIfEmailIsNew("student_submissions", data.email, async (client) => {
     const result = await client.query<{ id: string }>(
       `INSERT INTO student_submissions
-        (full_name, email, whatsapp, payload)
-       VALUES ($1, $2, $3, $4::jsonb)
+        (
+          full_name, email, whatsapp, payload, privacy_consent,
+          privacy_consent_at, privacy_policy_version
+        )
+       VALUES ($1, $2, $3, $4::jsonb, $5, NOW(), $6)
        RETURNING id`,
       [
         data.fullName,
         data.email,
         data.whatsapp,
-        JSON.stringify(data)
+        JSON.stringify(submissionPayload),
+        privacyConsent === "true",
+        privacyPolicyVersion
       ]
     );
 

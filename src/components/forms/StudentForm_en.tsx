@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import CountrySelect from "./CountrySelect";
 import WhatsAppInput from "./WhatsAppInput";
+import { PRIVACY_POLICY_VERSION } from "@/lib/privacy-policy";
 
 const maxDocumentCount = 1;
 const maxTotalDocumentSize = 4 * 1024 * 1024;
@@ -71,6 +72,8 @@ export default function StudentForm() {
         const messages: Record<string, string> = {
           TOO_MANY_FILES: "You can attach only one file.",
           CONSENT_REQUIRED: "Please accept the privacy policy.",
+          PRIVACY_POLICY_UPDATED:
+            "The policy has been updated. Reload the page before submitting your application.",
           FILES_TOO_LARGE: "The total file size must not exceed 4 MB.",
           UNSUPPORTED_FILE_TYPE: "Only PDF, JPG, JPEG, and PNG files are accepted.",
           INVALID_FILE_NAME: "A file name is invalid."
@@ -133,10 +136,11 @@ export default function StudentForm() {
             </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium">Nationality</label>
-            <input name="nationality" className="mt-1 w-full border rounded px-3 py-2" />
-          </div>
+          <CountrySelect
+            locale="en"
+            name="nationality"
+            label="Nationality"
+          />
 
           <CountrySelect locale="en" label="Current Residence" />
 
@@ -252,6 +256,17 @@ export default function StudentForm() {
             I consent to the processing of my data and identity documents by HOH Group solely for the purpose of processing my application, in accordance with the privacy policy.
           </label>
         </div>
+        <a
+          href="/en/privacy"
+          className="ml-6 mt-1 inline-block text-sm font-medium text-hohBlue underline"
+        >
+          Read the privacy policy
+        </a>
+        <input
+          type="hidden"
+          name="privacyPolicyVersion"
+          value={PRIVACY_POLICY_VERSION}
+        />
         {selectedFiles.length > 0 && (
           <ul className="mt-3 space-y-1 text-sm text-slate-600">
             {selectedFiles.map((file, index) => (

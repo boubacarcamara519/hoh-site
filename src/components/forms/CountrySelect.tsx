@@ -3,6 +3,7 @@
 type CountrySelectProps = {
   locale: "en" | "fr";
   label: string;
+  name?: "nationality" | "residence";
 };
 
 const countryCodes = `
@@ -35,20 +36,25 @@ const countryCodes = `
   .trim()
   .split(/\s+/);
 
-export default function CountrySelect({ locale, label }: CountrySelectProps) {
+export default function CountrySelect({
+  locale,
+  label,
+  name = "residence"
+}: CountrySelectProps) {
   const displayNames = new Intl.DisplayNames([locale], { type: "region" });
+  const id = `${name}-country`;
   const countries = countryCodes
     .map((code) => ({ code, name: displayNames.of(code) ?? code }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
 
   return (
     <div>
-      <label htmlFor="residence-country" className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
       <select
-        id="residence-country"
-        name="residence"
+        id={id}
+        name={name}
         defaultValue=""
         className="mt-1 w-full border rounded px-3 py-2"
       >

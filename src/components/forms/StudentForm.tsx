@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import CountrySelect from "./CountrySelect";
 import WhatsAppInput from "./WhatsAppInput";
+import { PRIVACY_POLICY_VERSION } from "@/lib/privacy-policy";
 
 const maxDocumentCount = 1;
 const maxTotalDocumentSize = 4 * 1024 * 1024;
@@ -71,6 +72,8 @@ export default function StudentForm() {
         const messages: Record<string, string> = {
           TOO_MANY_FILES: "Vous pouvez joindre un seul fichier.",
           CONSENT_REQUIRED: "Veuillez accepter la politique de confidentialité.",
+          PRIVACY_POLICY_UPDATED:
+            "La politique a été mise à jour. Rechargez la page avant d’envoyer votre demande.",
           FILES_TOO_LARGE: "La taille totale des fichiers ne doit pas dépasser 4 Mo.",
           UNSUPPORTED_FILE_TYPE: "Seuls les fichiers PDF, JPG, JPEG et PNG sont acceptés.",
           INVALID_FILE_NAME: "Un nom de fichier est invalide."
@@ -133,10 +136,11 @@ export default function StudentForm() {
             </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium">Nationalité</label>
-            <input name="nationality" className="mt-1 w-full border rounded px-3 py-2" />
-          </div>
+          <CountrySelect
+            locale="fr"
+            name="nationality"
+            label="Nationalité"
+          />
 
           <CountrySelect locale="fr" label="Résidence actuelle" />
 
@@ -254,6 +258,17 @@ export default function StudentForm() {
             Je consens au traitement de mes données et de mes pièces d'identité par HOH Group pour le seul traitement de ma demande, selon la politique de confidentialité.
           </label>
         </div>
+        <a
+          href="/fr/privacy"
+          className="ml-6 mt-1 inline-block text-sm font-medium text-hohBlue underline"
+        >
+          Lire la politique de confidentialité
+        </a>
+        <input
+          type="hidden"
+          name="privacyPolicyVersion"
+          value={PRIVACY_POLICY_VERSION}
+        />
         {selectedFiles.length > 0 && (
           <ul className="mt-3 space-y-1 text-sm text-slate-600">
             {selectedFiles.map((file, index) => (

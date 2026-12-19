@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRIVACY_POLICY_VERSION } from "./privacy-policy";
 
 export const professionalSchema = z.object({
   fullName: z.string().min(2),
@@ -28,7 +29,9 @@ export const studentSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   passportNumber: z.string().optional(),
   passportIssueDate: z.string().optional(),
-  passportExpiryDate: z.string().optional()
+  passportExpiryDate: z.string().optional(),
+  privacyConsent: z.literal("true"),
+  privacyPolicyVersion: z.literal(PRIVACY_POLICY_VERSION)
 });
 
 export const contactSchema = z.object({
